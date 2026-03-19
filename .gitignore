@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+
+.env
+answer.txt
+answer_full.txt
+vector_store/
+*.db
+*.index

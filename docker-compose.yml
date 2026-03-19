@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: clientone-backend
+    env_file: .env
+    environment:
+      # mount path inside container where FAISS index and other data will be stored
+      - VECTOR_DB_PATH=/data/faiss.index
+    ports:
+      - '8000:8000'
+    volumes:
+      - faiss_data:/data
+    networks:
+      - clientone_net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/v1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: clientone-frontend
+    ports:
+      - '3000:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - clientone_net
+    restart: unless-stopped
+    environment:
+      # frontend should call backend service by service name inside the docker network
+      - VITE_API_BASE_URL=http://backend:8000
+
+volumes:
+  faiss_data:
+    driver: local
+
+networks:
+  clientone_net:
+    driver: bridge
