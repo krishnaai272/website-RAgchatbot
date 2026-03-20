@@ -8,3 +8,5 @@ answer_full.txt
 vector_store/
 *.db
 *.index
+frontend/node_modules/
+rustup-init.exe

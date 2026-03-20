@@ -20,6 +20,13 @@ export default function Chat(){
   async function send(){
     const text = input.trim()
     if(!text) return
+    if (text.length < 5) {
+      const userMsg = {id: Date.now()+':u', from:'user', text}
+      const botMsg = {id: Date.now()+':b', from:'bot', text: 'Error: Question should have at least 5 characters.'}
+      setMessages(m=>[...m, userMsg, botMsg])
+      setInput('')
+      return
+    }
     // append user message
     const userMsg = {id: Date.now()+':u', from:'user', text}
     setMessages(m=>[...m, userMsg])
@@ -56,7 +63,7 @@ export default function Chat(){
             <MessageBubble text={m.text} from={m.from} />
             {m.sources && m.sources.length>0 && (
               <div className="sources">
-                Sources: {m.sources.map((s,i)=>(<a key={i} href={s} target="_blank" rel="noreferrer">{s}</a>))}
+                Sources: {[...new Set(m.sources.filter(Boolean))].map((s,i)=>(<a key={i} href={s} target="_blank" rel="noreferrer">{s}</a>))}
               </div>
             )}
           </div>

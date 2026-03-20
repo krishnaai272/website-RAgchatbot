@@ -20,9 +20,12 @@ openapi_url = None if settings.APP_ENV == "production" else "/openapi.json"
 app = FastAPI(title=settings.PROJECT_NAME, version=settings.VERSION, docs_url=docs_url, redoc_url=redoc_url, openapi_url=openapi_url)
 
 # CORS
+cors_origins = [str(o).rstrip("/") for o in settings.BACKEND_CORS_ORIGINS]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[str(o) for o in settings.BACKEND_CORS_ORIGINS],
+    allow_origins=cors_origins,
+    # Dev-friendly local origins (Vite/React commonly run on varying ports/hosts)
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

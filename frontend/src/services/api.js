@@ -46,7 +46,11 @@ export async function askQuestion(question, options = {}) {
       if (!res.ok) {
         // try to parse structured error
         const json = await res.json().catch(() => null)
-        const message = json?.error?.message || `HTTP ${res.status}`
+        const detailMsg = Array.isArray(json?.detail) ? json.detail[0]?.msg : null
+        const message =
+          detailMsg ||
+          json?.error?.message ||
+          `HTTP ${res.status}`
         throw new APIError(message, res.status, json)
       }
 
